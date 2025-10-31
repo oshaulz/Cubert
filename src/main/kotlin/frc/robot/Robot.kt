@@ -146,5 +146,8 @@ class Robot : LoggedRobot() {
     override fun simulationInit() {}
 
     /** This function is called periodically whilst in simulation.  */
-    override fun simulationPeriodic() {}
+    override fun simulationPeriodic() {
+        // Vision simulation is updated automatically in VisionIOSim.updateInputs()
+        // which is called during Vision.periodic() via the command scheduler
+    }
 }

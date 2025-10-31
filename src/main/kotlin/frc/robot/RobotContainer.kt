@@ -12,6 +12,7 @@ import frc.robot.commands.ElevatorCommands
 import frc.robot.generated.TunerConstants
 import frc.robot.subsystems.drive.*
 import frc.robot.subsystems.elevator.*
+import frc.robot.subsystems.vision.*
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 
 /**
@@ -24,6 +25,7 @@ class RobotContainer {
     // Subsystems
     private val drive: Drive
     private val elevator: Elevator
+    private val vision: Vision
 
     // Controller
     private val controller = CommandXboxController(0)
@@ -49,6 +51,8 @@ class RobotContainer {
                     ModuleIOTalonFX(br)
                 )
                 elevator = Elevator(ElevatorIOTalonFX())
+                // TODO: Update camera name to match your PhotonVision camera name
+                vision = Vision(VisionIOPhotonVision("cam1"), drive)
             }
 
             Constants.Mode.SIM -> {
@@ -66,6 +70,8 @@ class RobotContainer {
                     ModuleIOSim(br)
                 )
                 elevator = Elevator(ElevatorIOSim())
+                // TODO: Update camera name to match your PhotonVision camera name
+                vision = Vision(VisionIOSim("cam1") { drive.pose }, drive)
             }
 
             else -> {
@@ -78,6 +84,11 @@ class RobotContainer {
                     object : ModuleIO {}
                 )
                 elevator = Elevator(object : ElevatorIO {})
+                vision = Vision(object : VisionIO {
+                    override fun updateInputs(inputs: VisionIO.VisionIOInputs) {
+                        // No-op for replay
+                    }
+                }, drive)
             }
         }
 
