@@ -132,9 +132,9 @@ tasks.withType(JavaCompile) {
 }
 
 // Create version file
-project.compileJava.dependsOn(createVersionFile)
+project.compileKotlin.dependsOn(createVersionFile)
 gversion {
-    srcDir       = "src/main/java/"
+    srcDir       = "src/main/kotlin/"
     classPackage = "frc.robot"
     className    = "BuildConstants"
     dateFormat   = "yyyy-MM-dd HH:mm:ss z"
@@ -176,7 +176,7 @@ task(eventDeploy) {
 createVersionFile.dependsOn(eventDeploy)
 
 // Spotless formatting
-project.compileJava.dependsOn(spotlessApply)
+project.compileKotlin.dependsOn(spotlessApply)
 spotless {
     java {
         target fileTree(".") {
