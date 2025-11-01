@@ -84,7 +84,7 @@ class ModuleIOSim(constants: SwerveModuleConstants<TalonFXConfiguration?, TalonF
         inputsNonNull.turnCurrentAmps = abs(turnSim.currentDrawAmps)
 
         // Update odometry inputs (50Hz because high-frequency odometry in sim doesn't matter)
-        inputsNonNull.odometryTimestamps = doubleArrayOf(Timer.getFPGATimestamp())
+        inputsNonNull.odometryTimestamps = doubleArrayOf(Timer.getTimestamp())
         inputsNonNull.odometryDrivePositionsRad = doubleArrayOf(inputsNonNull.drivePositionRad)
         inputsNonNull.odometryTurnPositions = arrayOf(inputsNonNull.turnPosition)
     }
