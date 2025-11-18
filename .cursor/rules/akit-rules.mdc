@@ -1,0 +1,131 @@
+---
+alwaysApply: true
+---
+
+# ViPER Robot Code Rules
+
+This document outlines the coding standards and design patterns to be used in this project. These rules establish a robust architecture for deterministic simulation, replayability, and maintainability using AdvantageKit.
+
+## 1. General Formatting & Structure
+
+*   **Package Structure**:
+    *   `frc.robot.subsystems.<name>`: Contains subsystem logic, IO interfaces, and IO implementations.
+    *   `frc.robot.commands`: Contains Command Factory objects/files.
+    *   `frc.robot.util`: Helper classes.
+    *   `frc.robot.RobotContainer`: Main composition root.
+    *   `frc.robot.RobotState`: Global state estimation (singleton/object).
+
+## 2. Subsystems
+
+Subsystems follow the **IO Layer** pattern to support AdvantageKit logging and simulation. This pattern separates the robot logic (Subsystem) from the hardware interaction (IO).
+
+### Pattern
+1.  **Extension**: Must extend `SubsystemBase`.
+2.  **Constructor**: Accepts the IO interface as a parameter (Dependency Injection). This allows swapping real hardware for simulation implementations.
+3.  **Inputs**: 
+    *   Define an `@AutoLog` class for inputs. In Kotlin, this should be a `class` (not `data class`) with mutable `var` properties. This object acts as the bridge between hardware and logic.
+    *   Instance of inputs class stored as a private field.
+4.  **Periodic**:
+    *   Call `io.updateInputs(inputs)`.
+    *   Call `Logger.processInputs("SubsystemName", inputs)`.
+    *   Perform logic using *only* the data in `inputs` (never call hardware directly).
+    *   Update `RobotState` if applicable (e.g., Drive updates odometry).
+5.  **Tunables**: Use `LoggedTunableNumber` for constants that might need tuning.
+6.  **Logging**: Use `@AutoLogOutput` properties/methods to log internal state.
+
+### Example (`Drive.kt`)
+```kotlin
+class Drive(private val io: DriveIO) : SubsystemBase() {
+    private val inputs = DriveIOInputsAutoLogged()
+    
+    override fun periodic() {
+        io.updateInputs(inputs)
+        Logger.processInputs("Drive", inputs)
+        
+        // ... logic ...
+    }
+}
+```
+
+## 3. IO Interfaces
+
+The IO layer defines *what* the hardware can do, without defining *how* it does it.
+
+*   **Interface**: Define an interface named `<Subsystem>IO` (e.g., `DriveIO`).
+*   **Inputs Class**: Define the inputs class (often inside the IO file or adjacent) annotated with `@AutoLog`. This class captures all sensor data required by the subsystem.
+*   **Methods**:
+    *   `updateInputs(inputs: <Subsystem>IOInputs)`: Populates the inputs object.
+    *   Hardware interaction methods (e.g., `setVoltage`, `setPosition`).
+*   **Implementations**: Create implementations for Real hardware (`...IOComp`, `...IOTalonFX`) and Simulation (`...IOSim`).
+
+## 4. Commands
+
+*   **Factory Pattern**: Do **not** subclass `Command` for every action. Use **Command Factories**.
+*   **Location**: Create a file/object named `<Subsystem>Commands` (e.g., `DriveCommands`).
+*   **Structure**: Static functions (Kotlin top-level functions or functions inside an `object`) that return `Command`.
+*   **Composition**: Use `Commands.run`, `Commands.runOnce`, `Commands.sequence`, `Commands.parallel`, etc.
+*   **State**: If a command needs state (like a PID controller or timer), use a closure or a private class within the factory file.
+
+### Example (`DriveCommands.kt`)
+```kotlin
+object DriveCommands {
+    fun joystickDrive(drive: Drive, ...): Command {
+        return Commands.run({
+            // logic
+            drive.runVelocity(...)
+        }, drive)
+    }
+}
+```
+
+## 5. State Management (Superstructure)
+
+For complex subsystems or coordinators (often called Superstructure):
+*   **Enum-Based State**: Use an `enum class` to define discrete high-level states (e.g., `INTAKE`, `SCORE`, `STOW`).
+*   **Data Carrier**: The enum should contain or return a Data Class defining the target system configuration for that state (setpoints, enabled flags, etc.).
+*   **Execution**: The subsystem reads the current state enum, extracts the configuration data, and applies it to hardware/sub-subsystems. This effectively creates a state machine where the "State" defines the "Goals".
+
+## 6. RobotContainer
+
+*   **Dependency Injection**: Instantiate all subsystems and IO implementations here.
+*   **Sim/Real Switching**: Use `Constants.Mode` or `Robot.isReal()` to choose between IO implementations (Comp, Dev, Sim) when required/mentioned
+*   **Bindings**: Use `configureButtonBindings()` to bind triggers to Command Factories.
+
+## 7. RobotState
+
+*   **Purpose**: Centralized storage for global state estimate. This includes Odometry, Vision poses, Game Piece locations, and any other shared state that multiple subsystems might need.
+*   **Pattern**: Singleton (`object` in Kotlin).
+*   **Updates**: Subsystems push data *to* RobotState (e.g., `RobotState.addOdometryObservation()`).
+*   **Access**: Commands and Subsystems read *from* RobotState. This decouples subsystems from each other; they depend on the shared State, not on each other directly.
+
+## 8. Kotlin Specifics
+
+*   **Immutability**: Use `val` for immutable references.
+*   **Properties**: Use Kotlin properties (getters/setters generated automatically).
+*   **Lambdas**: Use lambdas `() -> Unit` instead of `Runnable`.
+*   **Interop**: Avoid platform types (Java interop) where possible by defining types explicitly if needed.
+
+## 9. AdvantageKit Specifics
+
+*   **Logging**: Always use `Logger.recordOutput` for non-input logging.
+*   **Timing**: Use `LoggedTracer` for timing critical sections if needed.
+
+## 10. Determinism & Replay Support
+
+AdvantageKit replay relies on all data sources being deterministic. To support this:
+
+*   **Timestamps**: NEVER use `Timer.getFPGATimestamp()`. Use `Timer.getTimestamp()` instead (which is deterministic in replay).
+*   **NetworkTables**: Do NOT use NetworkTables or Dashboard values directly in subsystems or commands. All external inputs must come through an IO layer and be logged via `processInputs`.
+*   **Hardware Libraries**: Avoid large libraries (YAGSL, Phoenix 6 Swerve) that bypass the IO layer. Use the AdvantageKit-compatible swerve templates or custom IO implementations.
+*   **Filesystem**: File reads/writes must be treated as inputs and handled via IO layers if they affect robot logic during a match.
+*   **Randomness**: Avoid `Math.random()` or `Random()` in robot logic as it cannot be replayed.
+*   **Collections**: Avoid iterating over unordered collections (e.g., `HashMap`, `HashSet`) if the order affects logic. Use `LinkedHashMap`, `TreeMap`, or sort before iterating.
+
+## 11. Multithreading
+
+*   **Main Thread**: The main robot logic (subsystems, commands, `periodic`) **MUST** be single-threaded.
+*   **IO Threads**: Threads are permitted **ONLY** within IO implementations (e.g., `DriveIOTalonFX`) for high-frequency data acquisition.
+*   **Synchronization**: 
+    *   Data from threads must be stored in thread-safe containers.
+    *   The `updateInputs` method (called on the main thread) reads from these containers to populate the `AutoLog` inputs object.
+*   **No Logging from Threads**: NEVER call `Logger.recordOutput` or `processInputs` from a background thread. All logging must happen on the main thread to stay synchronized with the loop cycle.
