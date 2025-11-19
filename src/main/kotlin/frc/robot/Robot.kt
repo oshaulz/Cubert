@@ -24,10 +24,7 @@ class Robot : LoggedRobot() {
     private var autonomousCommand: Command? = null
     private val robotContainer: RobotContainer
 
-    init {
-        // Silence joystick connection warnings
-        DriverStation.silenceJoystickConnectionWarning(true) // TODO: For now cuz this is lowk pissing me off 
-        
+    init {        
         // Record metadata
         Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME)
         Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE)
@@ -48,8 +45,10 @@ class Robot : LoggedRobot() {
                 Logger.addDataReceiver(NT4Publisher())
             }
 
-            Constants.Mode.SIM ->         // Running a physics simulator, log to NT
+            Constants.Mode.SIM -> {        // Running a physics simulator, log to NT
                 Logger.addDataReceiver(NT4Publisher())
+                DriverStation.silenceJoystickConnectionWarning(true)
+            }
 
             Constants.Mode.REPLAY -> {
                 // Replaying a log, set up replay source
