@@ -1,17 +1,16 @@
 package frc.robot
 
 import com.pathplanner.lib.auto.AutoBuilder
+import com.pathplanner.lib.auto.NamedCommands
 import edu.wpi.first.math.geometry.Pose2d
 import edu.wpi.first.math.geometry.Rotation2d
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine
-import frc.robot.commands.DriveCommands
-import frc.robot.commands.ElevatorCommands
+import frc.robot.commands.*
 import frc.robot.generated.TunerConstants
 import frc.robot.subsystems.drive.*
-import frc.robot.subsystems.elevator.*
 import frc.robot.subsystems.vision.*
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 
@@ -24,7 +23,6 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 class RobotContainer {
     // Subsystems
     private val drive: Drive
-    private val elevator: Elevator
     private val vision: Vision
 
     // Controller
@@ -50,7 +48,6 @@ class RobotContainer {
                     ModuleIOTalonFX(bl),
                     ModuleIOTalonFX(br)
                 )
-                elevator = Elevator(ElevatorIOTalonFX())
                 // TODO: Update camera name to match your PhotonVision camera name
                 vision = Vision(VisionIOPhotonVision("cam1"), drive)
             }
@@ -69,7 +66,6 @@ class RobotContainer {
                     ModuleIOSim(bl),
                     ModuleIOSim(br)
                 )
-                elevator = Elevator(ElevatorIOSim())
                 // TODO: Update camera name to match your PhotonVision camera name
                 vision = Vision(VisionIOSim("cam1") { drive.pose }, drive)
             }
@@ -83,7 +79,6 @@ class RobotContainer {
                     object : ModuleIO {},
                     object : ModuleIO {}
                 )
-                elevator = Elevator(object : ElevatorIO {})
                 vision = Vision(object : VisionIO {
                     override fun updateInputs(inputs: VisionIO.VisionIOInputs) {
                         // No-op for replay
@@ -91,6 +86,9 @@ class RobotContainer {
                 }, drive)
             }
         }
+
+        // Register Named Commands
+        registerNamedCommands()
 
         // Set up auto routines
         autoChooser = LoggedDashboardChooser<Command?>("Auto Choices", AutoBuilder.buildAutoChooser())
@@ -117,24 +115,6 @@ class RobotContainer {
             "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse)
         )
         
-        // Elevator SysId routines
-        autoChooser.addOption(
-            "Elevator SysId (Quasistatic Forward)",
-            elevator.sysIdQuasistatic(SysIdRoutine.Direction.kForward)
-        )
-        autoChooser.addOption(
-            "Elevator SysId (Quasistatic Reverse)",
-            elevator.sysIdQuasistatic(SysIdRoutine.Direction.kReverse)
-        )
-        autoChooser.addOption(
-            "Elevator SysId (Dynamic Forward)",
-            elevator.sysIdDynamic(SysIdRoutine.Direction.kForward)
-        )
-        autoChooser.addOption(
-            "Elevator SysId (Dynamic Reverse)",
-            elevator.sysIdDynamic(SysIdRoutine.Direction.kReverse)
-        )
-
         // Configure the button bindings
         configureButtonBindings()
     }
@@ -179,23 +159,9 @@ class RobotContainer {
                 )
                     .ignoringDisable(true)
             )
-
-        // Elevator controls
-        configureElevatorBindings()
     }
     
-    /**
-     * Configures button bindings for the elevator subsystem.
-     */
-    private fun configureElevatorBindings() {
-        // Move elevator up when Y button is held
-        controller.y().whileTrue(ElevatorCommands.moveUp(elevator))
-        
-        // Move elevator down when Right Bumper is held
-        controller.rightBumper().whileTrue(ElevatorCommands.moveDown(elevator))
-        
-        // Stop elevator when buttons are released (default command)
-        elevator.defaultCommand = ElevatorCommands.stop(elevator)
+    private fun registerNamedCommands() {
     }
 
     val autonomousCommand: Command?

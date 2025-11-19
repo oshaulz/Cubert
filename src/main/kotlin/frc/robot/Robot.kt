@@ -3,6 +3,7 @@ package frc.robot
 import com.ctre.phoenix6.swerve.SwerveModuleConstants
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement
+import edu.wpi.first.wpilibj.DriverStation
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.CommandScheduler
 import frc.robot.generated.TunerConstants
@@ -24,6 +25,9 @@ class Robot : LoggedRobot() {
     private val robotContainer: RobotContainer
 
     init {
+        // Silence joystick connection warnings
+        DriverStation.silenceJoystickConnectionWarning(true) // TODO: For now cuz this is lowk pissing me off 
+        
         // Record metadata
         Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME)
         Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE)

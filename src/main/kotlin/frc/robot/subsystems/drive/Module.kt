@@ -17,7 +17,7 @@ class Module(
     private val index: Int,
     private val constants: SwerveModuleConstants<TalonFXConfiguration?, TalonFXConfiguration?, CANcoderConfiguration?>
 ) {
-    private val inputs = ModuleIO.ModuleIOInputs()
+    private val inputs = ModuleIOInputsAutoLogged()
 
     private val driveDisconnectedAlert: Alert = Alert(
         "Disconnected drive motor on module $index.",

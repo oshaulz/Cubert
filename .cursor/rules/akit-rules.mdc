@@ -31,7 +31,9 @@ Subsystems follow the **IO Layer** pattern to support AdvantageKit logging and s
     *   Perform logic using *only* the data in `inputs` (never call hardware directly).
     *   Update `RobotState` if applicable (e.g., Drive updates odometry).
 5.  **Tunables**: Use `LoggedTunableNumber` for constants that might need tuning.
-6.  **Logging**: Use `@AutoLogOutput` properties/methods to log internal state.
+6.  **Logging**: 
+    *   Use `@AutoLogOutput` properties/methods to log internal state.
+    *   Use `@AutoLogOutput` specifically for accessor methods that return boolean states (e.g., `isDeployed()`), to ensure they are visible in AdvantageScope.
 
 ### Example (`Drive.kt`)
 ```kotlin
@@ -44,6 +46,11 @@ class Drive(private val io: DriveIO) : SubsystemBase() {
         
         // ... logic ...
     }
+    
+    @AutoLogOutput
+    fun atSetpoint(): Boolean {
+        return ...
+    }
 }
 ```
 
@@ -52,7 +59,11 @@ class Drive(private val io: DriveIO) : SubsystemBase() {
 The IO layer defines *what* the hardware can do, without defining *how* it does it.
 
 *   **Interface**: Define an interface named `<Subsystem>IO` (e.g., `DriveIO`).
-*   **Inputs Class**: Define the inputs class (often inside the IO file or adjacent) annotated with `@AutoLog`. This class captures all sensor data required by the subsystem.
+*   **Inputs Class**: 
+    *   Define the inputs class as a **top-level** `open class` within the same file as the interface.
+    *   Annotate with `@AutoLog`.
+    *   Fields MUST use `@JvmField` to be visible to AdvantageKit's annotation processor.
+    *   Do NOT nest the inputs class inside a `companion object` or the interface itself.
 *   **Methods**:
     *   `updateInputs(inputs: <Subsystem>IOInputs)`: Populates the inputs object.
     *   Hardware interaction methods (e.g., `setVoltage`, `setPosition`).
@@ -90,6 +101,7 @@ For complex subsystems or coordinators (often called Superstructure):
 *   **Dependency Injection**: Instantiate all subsystems and IO implementations here.
 *   **Sim/Real Switching**: Use `Constants.Mode` or `Robot.isReal()` to choose between IO implementations (Comp, Dev, Sim) when required/mentioned
 *   **Bindings**: Use `configureButtonBindings()` to bind triggers to Command Factories.
+*   **PathPlanner**: Register all autonomous commands via `NamedCommands.registerCommand` in `RobotContainer` to enable PathPlanner integration.
 
 ## 7. RobotState
 
@@ -129,3 +141,10 @@ AdvantageKit replay relies on all data sources being deterministic. To support t
     *   Data from threads must be stored in thread-safe containers.
     *   The `updateInputs` method (called on the main thread) reads from these containers to populate the `AutoLog` inputs object.
 *   **No Logging from Threads**: NEVER call `Logger.recordOutput` or `processInputs` from a background thread. All logging must happen on the main thread to stay synchronized with the loop cycle.
+
+## 12. Hardware Implementation Details
+
+*   **TalonFX Control**:
+    *   Use **Motion Magic** (specifically `MotionMagicVoltage` or `MotionMagicTorqueCurrentFOC`) "whenever possible" for position control on TalonFX motors (e.g., Swerve Steering, Pivots).
+    *   Motion Magic configurations must include Feedforward terms (`kV`, `kA`) and optionally `kS`/`kG`.
+    *   Velocity control (e.g., Flywheels) should use `VelocityVoltage` or `MotionMagicVelocityVoltage`.

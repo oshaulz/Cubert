@@ -10,7 +10,7 @@ import edu.wpi.first.math.util.Units
 import edu.wpi.first.units.measure.Angle
 import edu.wpi.first.units.measure.AngularVelocity
 import frc.robot.generated.TunerConstants
-import frc.robot.subsystems.drive.GyroIO.GyroIOInputs
+import frc.robot.subsystems.drive.GyroIOInputs
 import java.util.*
 
 /** IO implementation for Pigeon 2.  */

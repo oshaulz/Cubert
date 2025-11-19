@@ -24,6 +24,8 @@ import frc.robot.generated.TunerConstants
 import frc.robot.util.PhoenixUtil
 import java.util.*
 
+import frc.robot.subsystems.drive.ModuleIOInputs
+
 /**
  * Module IO implementation for Talon FX drive motor controller, Talon FX turn motor controller, and
  * CANcoder. Configured using a set of module constants from Phoenix.
@@ -40,12 +42,12 @@ class ModuleIOTalonFX(private val constants: SwerveModuleConstants<TalonFXConfig
 
     // Voltage control requests
     private val voltageRequest = VoltageOut(0.0)
-    private val positionVoltageRequest = PositionVoltage(0.0)
+    private val positionVoltageRequest = MotionMagicVoltage(0.0)
     private val velocityVoltageRequest = VelocityVoltage(0.0)
 
     // Torque-current control requests
     private val torqueCurrentRequest = TorqueCurrentFOC(0.0)
-    private val positionTorqueCurrentRequest = PositionTorqueCurrentFOC(0.0)
+    private val positionTorqueCurrentRequest = MotionMagicTorqueCurrentFOC(0.0)
     private val velocityTorqueCurrentRequest = VelocityTorqueCurrentFOC(0.0)
 
     // Timestamp inputs from Phoenix thread
@@ -172,7 +174,7 @@ class ModuleIOTalonFX(private val constants: SwerveModuleConstants<TalonFXConfig
         ParentDevice.optimizeBusUtilizationForAll(driveTalon, turnTalon)
     }
 
-    override fun updateInputs(inputs: ModuleIO.ModuleIOInputs?) {
+    override fun updateInputs(inputs: ModuleIOInputs?) {
         val inputsNonNull = inputs ?: return
         // Refresh all signals
         val driveStatus =

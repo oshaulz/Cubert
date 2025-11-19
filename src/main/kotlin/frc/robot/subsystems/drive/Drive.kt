@@ -52,7 +52,7 @@ class Drive(
     blModuleIO: ModuleIO?,
     brModuleIO: ModuleIO?
 ) : SubsystemBase() {
-    private val gyroInputs = GyroIO.GyroIOInputs()
+    private val gyroInputs = GyroIOInputsAutoLogged()
     private val modules: Array<Module?> = arrayOfNulls<Module>(4) // FL, FR, BL, BR
     private val sysId: SysIdRoutine
     private val gyroDisconnectedAlert = Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError)

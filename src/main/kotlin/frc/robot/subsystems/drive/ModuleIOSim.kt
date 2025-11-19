@@ -11,7 +11,7 @@ import edu.wpi.first.math.system.plant.LinearSystemId
 import edu.wpi.first.math.util.Units
 import edu.wpi.first.wpilibj.Timer
 import edu.wpi.first.wpilibj.simulation.DCMotorSim
-import frc.robot.subsystems.drive.ModuleIO.ModuleIOInputs
+import frc.robot.subsystems.drive.ModuleIOInputs
 import kotlin.math.abs
 import kotlin.math.sign
 
