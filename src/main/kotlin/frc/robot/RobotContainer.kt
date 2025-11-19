@@ -11,10 +11,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine
 import frc.robot.commands.*
 import frc.robot.generated.TunerConstants
 import frc.robot.subsystems.drive.*
-import frc.robot.subsystems.intake.*
-import frc.robot.subsystems.collector.*
-import frc.robot.subsystems.shooter.*
-import frc.robot.subsystems.superstructure.*
 import frc.robot.subsystems.vision.*
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 
@@ -27,10 +23,6 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 class RobotContainer {
     // Subsystems
     private val drive: Drive
-    private val intake: Intake
-    private val collector: Collector
-    private val shooter: Shooter
-    private val superstructure: Superstructure
     private val vision: Vision
 
     // Controller
@@ -56,9 +48,6 @@ class RobotContainer {
                     ModuleIOTalonFX(bl),
                     ModuleIOTalonFX(br)
                 )
-                intake = Intake(IntakeIOTalonFX())
-                collector = Collector(CollectorIOTalonFX())
-                shooter = Shooter(ShooterIOTalonFX())
                 // TODO: Update camera name to match your PhotonVision camera name
                 vision = Vision(VisionIOPhotonVision("cam1"), drive)
             }
@@ -77,9 +66,6 @@ class RobotContainer {
                     ModuleIOSim(bl),
                     ModuleIOSim(br)
                 )
-                intake = Intake(IntakeIOSim())
-                collector = Collector(CollectorIOSim())
-                shooter = Shooter(ShooterIOSim())
                 // TODO: Update camera name to match your PhotonVision camera name
                 vision = Vision(VisionIOSim("cam1") { drive.pose }, drive)
             }
@@ -93,9 +79,6 @@ class RobotContainer {
                     object : ModuleIO {},
                     object : ModuleIO {}
                 )
-                intake = Intake(object : IntakeIO {})
-                collector = Collector(object : CollectorIO {})
-                shooter = Shooter(object : ShooterIO {})
                 vision = Vision(object : VisionIO {
                     override fun updateInputs(inputs: VisionIO.VisionIOInputs) {
                         // No-op for replay
@@ -103,9 +86,6 @@ class RobotContainer {
                 }, drive)
             }
         }
-
-        // Instantiate Superstructure
-        superstructure = Superstructure(intake, collector, shooter)
 
         // Register Named Commands
         registerNamedCommands()
@@ -133,20 +113,6 @@ class RobotContainer {
         )
         autoChooser.addOption(
             "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse)
-        )
-        autoChooser.addOption(
-            "Intake SysId (Quasistatic Forward)",
-            intake.sysIdQuasistatic(SysIdRoutine.Direction.kForward)
-        )
-        autoChooser.addOption(
-            "Intake SysId (Quasistatic Reverse)",
-            intake.sysIdQuasistatic(SysIdRoutine.Direction.kReverse)
-        )
-        autoChooser.addOption(
-            "Intake SysId (Dynamic Forward)", intake.sysIdDynamic(SysIdRoutine.Direction.kForward)
-        )
-        autoChooser.addOption(
-            "Intake SysId (Dynamic Reverse)", intake.sysIdDynamic(SysIdRoutine.Direction.kReverse)
         )
         
         // Configure the button bindings
@@ -193,26 +159,9 @@ class RobotContainer {
                 )
                     .ignoringDisable(true)
             )
-
-        // Mechanism Controls
-        configureMechanismBindings()
     }
     
-    private fun configureMechanismBindings() {
-        // Intake
-        controller.leftBumper().whileTrue(superstructure.intakeCommand())
-
-        // Shooter
-        controller.rightTrigger(0.5).whileTrue(superstructure.shootCommand())
-        
-        // Eject all
-        controller.start().whileTrue(superstructure.ejectCommand())
-    }
-
     private fun registerNamedCommands() {
-        NamedCommands.registerCommand("Intake", superstructure.intakeCommand())
-        NamedCommands.registerCommand("Shoot", superstructure.shootCommand())
-        NamedCommands.registerCommand("Eject", superstructure.ejectCommand())
     }
 
     val autonomousCommand: Command?
