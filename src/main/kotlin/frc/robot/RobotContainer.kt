@@ -48,8 +48,10 @@ class RobotContainer {
                     ModuleIOTalonFX(bl),
                     ModuleIOTalonFX(br)
                 )
-                // TODO: Update camera name to match your PhotonVision camera name
-                vision = Vision(VisionIOPhotonVision("cam1"), drive)
+                vision = Vision(
+                    { pose, timestamp, stdDevs -> drive.addVisionMeasurement(pose, timestamp, stdDevs) },
+                    VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToCamera0)
+                )
             }
 
             Constants.Mode.SIM -> {
@@ -66,8 +68,13 @@ class RobotContainer {
                     ModuleIOSim(bl),
                     ModuleIOSim(br)
                 )
-                // TODO: Update camera name to match your PhotonVision camera name
-                vision = Vision(VisionIOSim("cam1") { drive.pose }, drive)
+                vision = Vision(
+                    { pose, timestamp, stdDevs -> drive.addVisionMeasurement(pose, timestamp, stdDevs) },
+                    VisionIOPhotonVisionSim(
+                        VisionConstants.camera0Name,
+                        VisionConstants.robotToCamera0
+                    ) { drive.pose ?: Pose2d() }
+                )
             }
 
             else -> {
@@ -79,11 +86,14 @@ class RobotContainer {
                     object : ModuleIO {},
                     object : ModuleIO {}
                 )
-                vision = Vision(object : VisionIO {
-                    override fun updateInputs(inputs: VisionIO.VisionIOInputs) {
-                        // No-op for replay
+                vision = Vision(
+                    { pose, timestamp, stdDevs -> drive.addVisionMeasurement(pose, timestamp, stdDevs) },
+                    object : VisionIO {
+                        override fun updateInputs(inputs: VisionIOInputs) {
+                            // No-op for replay
+                        }
                     }
-                }, drive)
+                )
             }
         }
 

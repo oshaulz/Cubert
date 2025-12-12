@@ -334,7 +334,7 @@ class Drive(
     fun addVisionMeasurement(
         visionRobotPoseMeters: Pose2d?,
         timestampSeconds: Double,
-        visionMeasurementStdDevs: Matrix<N3?, N1?>?
+        visionMeasurementStdDevs: Matrix<N3, N1>?
     ) {
         poseEstimator.addVisionMeasurement(
             visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs

@@ -78,6 +78,6 @@ class PoseObservationStruct : Struct<PoseObservation> {
 enum class PoseObservationType {
     MEGATAG_1,
     MEGATAG_2,
+    PHOTON_SINGLE_TAG,
     PHOTON_MULTI_TAG,
-    PHOTON_SINGLE_TAG
 }
