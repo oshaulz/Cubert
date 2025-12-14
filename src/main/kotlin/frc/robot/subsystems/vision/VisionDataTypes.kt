@@ -4,7 +4,16 @@ import edu.wpi.first.math.geometry.Pose3d
 import edu.wpi.first.math.geometry.Rotation2d
 import edu.wpi.first.util.struct.Struct
 import edu.wpi.first.util.struct.StructSerializable
+import org.littletonrobotics.junction.AutoLog
 import java.nio.ByteBuffer
+
+@AutoLog
+open class VisionSummary {
+    @JvmField var tagPoses: Array<Pose3d> = emptyArray()
+    @JvmField var robotPoses: Array<Pose3d> = emptyArray()
+    @JvmField var robotPosesAccepted: Array<Pose3d> = emptyArray()
+    @JvmField var robotPosesRejected: Array<Pose3d> = emptyArray()
+}
 
 /** Represents the angle to a simple target, not used for pose estimation.  */
 data class TargetObservation(

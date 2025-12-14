@@ -27,6 +27,7 @@ class Vision(
     private val disconnectedAlerts: Array<Alert> = Array(io.size) { i ->
         Alert("Vision camera $i is disconnected.", AlertType.kWarning)
     }
+    private val summary = VisionSummaryAutoLogged()
 
     /**
      * Returns the X angle to the best target, which can be used for simple servoing with vision.
@@ -141,22 +142,11 @@ class Vision(
         }
 
         // Log summary data
-        Logger.recordOutput(
-            "Vision/Summary/TagPoses",
-            *allTagPoses.toTypedArray()
-        )
-        Logger.recordOutput(
-            "Vision/Summary/RobotPoses",
-            *allRobotPoses.toTypedArray()
-        )
-        Logger.recordOutput(
-            "Vision/Summary/RobotPosesAccepted",
-            *allRobotPosesAccepted.toTypedArray()
-        )
-        Logger.recordOutput(
-            "Vision/Summary/RobotPosesRejected",
-            *allRobotPosesRejected.toTypedArray()
-        )
+        summary.tagPoses = allTagPoses.toTypedArray()
+        summary.robotPoses = allRobotPoses.toTypedArray()
+        summary.robotPosesAccepted = allRobotPosesAccepted.toTypedArray()
+        summary.robotPosesRejected = allRobotPosesRejected.toTypedArray()
+        Logger.processInputs("Vision/Summary", summary)
     }
 
     fun interface VisionConsumer {
