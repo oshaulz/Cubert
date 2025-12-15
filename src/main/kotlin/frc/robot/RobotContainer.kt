@@ -11,6 +11,10 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine
 import frc.robot.commands.*
 import frc.robot.generated.TunerConstants
 import frc.robot.subsystems.drive.*
+import frc.robot.subsystems.effector.*
+import frc.robot.subsystems.elevator.*
+import frc.robot.subsystems.intake.*
+import frc.robot.subsystems.singulator.*
 import frc.robot.subsystems.vision.*
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser
 
@@ -24,12 +28,21 @@ class RobotContainer {
     // Subsystems
     private val drive: Drive
     private val vision: Vision
+    private val intake: Intake
+    private val singulator: Singulator
+    private val elevator: Elevator
+    private val effector: Effector
+    
+    private val superstructure: Superstructure
 
     // Controller
     private val controller = CommandXboxController(0)
 
     // Dashboard inputs
     private val autoChooser: LoggedDashboardChooser<Command?>
+
+    // Simulation
+    private var gamePieceSim: frc.robot.sim.GamePieceSim? = null
 
     /** The container for the robot. Contains subsystems, OI devices, and commands.  */
     init {
@@ -50,8 +63,14 @@ class RobotContainer {
                 )
                 vision = Vision(
                     { pose, timestamp, stdDevs -> drive.addVisionMeasurement(pose, timestamp, stdDevs) },
-                    VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToCamera0)
+                    VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                    VisionIOPhotonVision(VisionConstants.camera1Name, VisionConstants.robotToCamera1)
                 )
+                
+                intake = Intake(IntakeIOTalonFX())
+                singulator = Singulator(SingulatorIOTalonFX())
+                elevator = Elevator(ElevatorIOTalonFX())
+                effector = Effector(EffectorIOTalonFX())
             }
 
             Constants.Mode.SIM -> {
@@ -73,8 +92,25 @@ class RobotContainer {
                     VisionIOPhotonVisionSim(
                         VisionConstants.camera0Name,
                         VisionConstants.robotToCamera0
+                    ) { drive.pose ?: Pose2d() },
+                    VisionIOPhotonVisionSim(
+                        VisionConstants.camera1Name,
+                        VisionConstants.robotToCamera1
                     ) { drive.pose ?: Pose2d() }
                 )
+                
+                val intakeIOSim = IntakeIOSim()
+                val singulatorIOSim = SingulatorIOSim()
+                val elevatorIOSim = ElevatorIOSim()
+                val effectorIOSim = EffectorIOSim()
+                
+                intake = Intake(intakeIOSim)
+                singulator = Singulator(singulatorIOSim)
+                elevator = Elevator(elevatorIOSim)
+                effector = Effector(effectorIOSim)
+                
+                // Instantiate Logic-Based Sim
+                gamePieceSim = frc.robot.sim.GamePieceSim(intakeIOSim, singulatorIOSim, effectorIOSim)
             }
 
             else -> {
@@ -94,8 +130,16 @@ class RobotContainer {
                         }
                     }
                 )
+                
+                intake = Intake(object : IntakeIO {})
+                singulator = Singulator(object : SingulatorIO {})
+                elevator = Elevator(object : ElevatorIO {})
+                effector = Effector(object : EffectorIO {})
             }
         }
+        
+        // Instantiate Superstructure
+        superstructure = Superstructure(intake, singulator, elevator, effector)
 
         // Register Named Commands
         registerNamedCommands()
@@ -127,6 +171,11 @@ class RobotContainer {
         
         // Configure the button bindings
         configureButtonBindings()
+        
+        // Register simulation update
+        if (Constants.currentMode == Constants.Mode.SIM) {
+            Commands.run({ gamePieceSim?.update(0.02) }).ignoringDisable(true).schedule()
+        }
     }
 
     /**
@@ -169,9 +218,78 @@ class RobotContainer {
                 )
                     .ignoringDisable(true)
             )
+            
+        // Auto-Aim Suppliers
+        val distanceSupplier: () -> Double = {
+            drive.pose?.translation?.getDistance(Constants.Field.CENTER) ?: 0.0
+        }
+        
+        val targetRotationSupplier: () -> Rotation2d? = {
+            drive.pose?.let { pose ->
+                val diff = Constants.Field.CENTER.minus(pose.translation)
+                Rotation2d(Math.atan2(diff.y, diff.x))
+            }
+        }
+        
+        val readyToShootSupplier: () -> Boolean = {
+            val pose = drive.pose
+            val target = targetRotationSupplier()
+            val speeds = drive.chassisSpeeds
+            
+            val isAimed = if (pose != null && target != null) {
+                Math.abs(pose.rotation.minus(target).degrees) < 3.0
+            } else {
+                false
+            }
+            
+            val isSlowEnough = if (speeds != null) {
+                Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond) < 1.0
+            } else {
+                false
+            }
+            
+            isAimed && isSlowEnough
+        }
+        
+        // Superstructure Bindings
+        controller.rightTrigger().toggleOnTrue(superstructure.intakeCommand())
+        
+        // Auto-Aim Shoot Command
+        controller.leftTrigger().whileTrue(
+            Commands.parallel(
+                DriveCommands.joystickDriveAtAngle(
+                    drive,
+                    { -controller.leftY },
+                    { -controller.leftX },
+                    targetRotationSupplier
+                ),
+                superstructure.shootCommand(
+                    { superstructure.getShootingState(distanceSupplier()).height },
+                    { superstructure.getShootingState(distanceSupplier()).velocityRps },
+                    readyToShootSupplier
+                )
+            )
+        )
+        
+        controller.povUp().onTrue(superstructure.scoreL4Command())
+        controller.povRight().onTrue(superstructure.scoreL3Command())
+        controller.povLeft().onTrue(superstructure.scoreL2Command())
+        controller.povDown().onTrue(superstructure.scoreL1Command())
+        
+        // Manual Stop / Cancel
+        controller.start().onTrue(superstructure.stopIntakeCommand())
     }
     
     private fun registerNamedCommands() {
+        NamedCommands.registerCommand("Intake", superstructure.intakeCommand())
+        NamedCommands.registerCommand("ScoreL1", superstructure.scoreL1Command())
+        NamedCommands.registerCommand("ScoreL2", superstructure.scoreL2Command())
+        NamedCommands.registerCommand("ScoreL3", superstructure.scoreL3Command())
+        NamedCommands.registerCommand("ScoreL4", superstructure.scoreL4Command())
+        NamedCommands.registerCommand("Shoot", superstructure.shootCommand(
+            { Elevator.LEVEL_4_METERS },
+            { 80.0 }
+        ))
     }
 
     val autonomousCommand: Command?

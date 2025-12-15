@@ -298,7 +298,7 @@ class Drive(
         }
 
     @get:AutoLogOutput(key = "SwerveChassisSpeeds/Measured")
-    private val chassisSpeeds: ChassisSpeeds?
+    val chassisSpeeds: ChassisSpeeds?
         /** Returns the measured chassis speeds of the robot.  */
         get() {
             // Ensure we have exactly 4 module states for kinematics
