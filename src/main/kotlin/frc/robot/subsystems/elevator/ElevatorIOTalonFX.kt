@@ -1,7 +1,6 @@
 package frc.robot.subsystems.elevator
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.Follower
 import com.ctre.phoenix6.controls.MotionMagicVoltage
@@ -10,9 +9,15 @@ import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import edu.wpi.first.math.util.Units
-import edu.wpi.first.units.measure.*
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Distance
+import edu.wpi.first.units.measure.Voltage
 import frc.robot.Constants
 
+/**
+ * TalonFX implementation of the Elevator IO.
+ */
 class ElevatorIOTalonFX : ElevatorIO {
     private val leader = TalonFX(Constants.Elevator.LEADER_ID)
     private val follower = TalonFX(Constants.Elevator.FOLLOWER_ID)
@@ -84,13 +89,13 @@ class ElevatorIOTalonFX : ElevatorIO {
         inputs.followerTempCelcius = followerTemp.valueAsDouble
     }
 
-    override fun setPosition(meters: Double) {
-        val rotations = metersToRotations(meters)
+    override fun setPosition(position: Distance) {
+        val rotations = metersToRotations(position.`in`(Meters))
         leader.setControl(positionControl.withPosition(rotations))
     }
 
-    override fun setVoltage(volts: Double) {
-        leader.setControl(voltageControl.withOutput(volts))
+    override fun setVoltage(volts: Voltage) {
+        leader.setControl(voltageControl.withOutput(volts.`in`(Volts)))
     }
     
     private fun rotationsToMeters(rotations: Double): Double {

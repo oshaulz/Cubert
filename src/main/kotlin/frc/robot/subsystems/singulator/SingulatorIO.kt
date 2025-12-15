@@ -1,7 +1,11 @@
 package frc.robot.subsystems.singulator
 
+import edu.wpi.first.units.measure.Voltage
 import org.littletonrobotics.junction.AutoLog
 
+/**
+ * IO interface for the Singulator subsystem.
+ */
 interface SingulatorIO {
     @AutoLog
     open class SingulatorIOInputs {
@@ -18,5 +22,5 @@ interface SingulatorIO {
     fun updateInputs(inputs: SingulatorIOInputs) {}
 
     /** Run the roller motor at the specified voltage. */
-    fun setRollerVoltage(volts: Double) {}
+    fun setRollerVoltage(volts: Voltage) {}
 }

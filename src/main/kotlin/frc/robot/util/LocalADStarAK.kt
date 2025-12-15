@@ -16,6 +16,9 @@ import kotlin.collections.MutableList
 
 // NOTE: This file is available at
 // https://gist.github.com/mjansen4857/a8024b55eb427184dbd10ae8923bd57d
+/**
+ * A Pathfinder implementation that uses ADStar search, compatible with AdvantageKit logging.
+ */
 class LocalADStarAK : Pathfinder {
     private val io = ADStarIO()
 

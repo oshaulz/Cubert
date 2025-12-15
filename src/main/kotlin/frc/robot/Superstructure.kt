@@ -1,6 +1,11 @@
 package frc.robot
 
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.RotationsPerSecond
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.AngularVelocity
+import edu.wpi.first.units.measure.Distance
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.SubsystemBase
@@ -14,7 +19,6 @@ import frc.robot.subsystems.intake.IntakeCommands
 import frc.robot.subsystems.singulator.Singulator
 import frc.robot.subsystems.singulator.SingulatorCommands
 import frc.robot.util.LoggedTunableNumber
-import frc.robot.Constants
 import org.littletonrobotics.junction.Logger
 
 /**
@@ -36,25 +40,25 @@ class Superstructure(
 
     /**
      * Represents the target state for the shooting mechanism.
-     * @param height The elevator height in meters.
-     * @param velocityRps The effector launch velocity in rotations per second.
+     * @param height The elevator height.
+     * @param velocity The effector launch velocity.
      */
-    data class ShootingState(val height: Double, val velocityRps: Double)
+    data class ShootingState(val height: Distance, val velocity: AngularVelocity)
 
     // Interpolating maps to calculate shooting parameters based on distance from target
     private val heightMap = InterpolatingDoubleTreeMap()
     private val velocityMap = InterpolatingDoubleTreeMap()
     
     // Tunable numbers for Development Mode, allowing real-time adjustment without redeploying
-    private val devHeight = LoggedTunableNumber("Superstructure/DevHeight", Elevator.LEVEL_3_METERS)
+    private val devHeight = LoggedTunableNumber("Superstructure/DevHeight", Elevator.LEVEL_3.`in`(Meters))
     private val devVelocity = LoggedTunableNumber("Superstructure/DevVelocity", 60.0)
 
     init {
         // Populate maps (Distance Meters -> Value)
         // These values should be tuned on the real field
-        heightMap.put(2.0, Elevator.LEVEL_2_METERS)
-        heightMap.put(5.0, Elevator.LEVEL_3_METERS)
-        heightMap.put(8.0, Elevator.LEVEL_4_METERS)
+        heightMap.put(2.0, Elevator.LEVEL_2.`in`(Meters))
+        heightMap.put(5.0, Elevator.LEVEL_3.`in`(Meters))
+        heightMap.put(8.0, Elevator.LEVEL_4.`in`(Meters))
 
         velocityMap.put(2.0, 50.0)
         velocityMap.put(5.0, 60.0)
@@ -65,18 +69,22 @@ class Superstructure(
      * Calculates the target shooting state based on distance.
      * Use [Constants.TUNING_MODE] to switch between mapped values and dev tunables.
      */
-    fun getShootingState(distanceMeters: Double): ShootingState {
+    fun getShootingState(distance: Distance): ShootingState {
+        val distanceMeters = distance.`in`(Meters)
         val state = if (Constants.TUNING_MODE) {
-            ShootingState(devHeight.get(), devVelocity.get())
+            ShootingState(
+                Meters.of(devHeight.get()),
+                RotationsPerSecond.of(devVelocity.get())
+            )
         } else {
             ShootingState(
-                heightMap.get(distanceMeters),
-                velocityMap.get(distanceMeters)
+                Meters.of(heightMap.get(distanceMeters)),
+                RotationsPerSecond.of(velocityMap.get(distanceMeters))
             )
         }
         Logger.recordOutput("Superstructure/Shooting/Distance", distanceMeters)
-        Logger.recordOutput("Superstructure/Shooting/TargetHeight", state.height)
-        Logger.recordOutput("Superstructure/Shooting/TargetVelocity", state.velocityRps)
+        Logger.recordOutput("Superstructure/Shooting/TargetHeight", state.height.`in`(Meters))
+        Logger.recordOutput("Superstructure/Shooting/TargetVelocity", state.velocity.`in`(RotationsPerSecond))
         return state
     }
 
@@ -158,8 +166,8 @@ class Superstructure(
                     if (singulator.hasCube() && effector.isFull()) {
                         // Full -> Hold
                         // Both Singulator and Effector have pieces. Stop intake to prevent overfilling.
-                        singulator.setRollerVoltage(0.0)
-                        intake.setRollerVoltage(0.0) 
+                        singulator.setRollerVoltage(Volts.of(0.0))
+                        intake.setRollerVoltage(Volts.of(0.0)) 
                     } else {
                         // Empty OR Pass-Through
                         
@@ -174,7 +182,7 @@ class Superstructure(
                                  // Elevator is up (e.g. Shooting L3), so just hold/intake into Singulator
                                  // If we already have a cube, STOP to avoid ejecting it into the void.
                                  if (singulator.hasCube()) {
-                                     singulator.setRollerVoltage(0.0)
+                                     singulator.setRollerVoltage(Volts.of(0.0))
                                  } else {
                                      singulator.setRollerVoltage(Singulator.INTAKE_VOLTAGE)
                                  }
@@ -182,7 +190,7 @@ class Superstructure(
                         }
                         
                         // Always run intake to fill/refill
-                        intake.setPivotPosition(Intake.DEPLOY_POSITION_ROT)
+                        intake.setPivotPosition(Intake.DEPLOY_POSITION)
                         intake.setRollerVoltage(Intake.INTAKE_VOLTAGE)
                     }
                     
@@ -191,9 +199,9 @@ class Superstructure(
             .finallyDo(Runnable { 
                 currentGoal = Goal.IDLE 
                 // Stop and Stow everything when command ends/cancels
-                intake.setRollerVoltage(0.0)
-                intake.setPivotPosition(Intake.STOW_POSITION_ROT)
-                singulator.setRollerVoltage(0.0)
+                intake.setRollerVoltage(Volts.of(0.0))
+                intake.setPivotPosition(Intake.STOW_POSITION)
+                singulator.setRollerVoltage(Volts.of(0.0))
             })
     }
     
@@ -204,10 +212,10 @@ class Superstructure(
     fun stopIntakeCommand(): Command {
         return Commands.runOnce({ currentGoal = Goal.IDLE })
             .andThen(Commands.runOnce({
-                intake.setPivotPosition(Intake.STOW_POSITION_ROT)
-                intake.setRollerVoltage(0.0)
-                singulator.setRollerVoltage(0.0)
-                effector.setQueueVoltage(0.0)
+                intake.setPivotPosition(Intake.STOW_POSITION)
+                intake.setRollerVoltage(Volts.of(0.0))
+                singulator.setRollerVoltage(Volts.of(0.0))
+                effector.setQueueVoltage(Volts.of(0.0))
             }, intake, singulator, effector))
     }
     
@@ -225,13 +233,13 @@ class Superstructure(
      * 4. Feeds the piece when ready.
      * 5. Resets to Level 1 after shooting.
      *
-     * @param heightSupplier Supplier for target height (e.g. from vision or setpoint).
+     * @param heightSupplier Supplier for target height.
      * @param velocitySupplier Supplier for target velocity.
      * @param readyToShootSupplier External condition for firing (e.g. "is aligned").
      */
     fun shootCommand(
-        heightSupplier: () -> Double,
-        velocitySupplier: () -> Double = { Effector.SHOOT_VELOCITY_RPS },
+        heightSupplier: () -> Distance,
+        velocitySupplier: () -> AngularVelocity = { Effector.SHOOT_VELOCITY },
         readyToShootSupplier: () -> Boolean = { true }
     ): Command {
         return Commands.sequence(
@@ -247,8 +255,8 @@ class Superstructure(
      * - Case 2: Piece in Singulator -> Retrieve then Shoot.
      */
     private fun shootWhileHasPiecesCommand(
-        heightSupplier: () -> Double,
-        velocitySupplier: () -> Double,
+        heightSupplier: () -> Distance,
+        velocitySupplier: () -> AngularVelocity,
         readyToShootSupplier: () -> Boolean
     ): Command {
         return Commands.defer({
@@ -271,8 +279,8 @@ class Superstructure(
      * Helper sequence: Go to bottom -> Retrieve piece -> Go up and shoot.
      */
     private fun retrieveAndShootCommand(
-        heightSupplier: () -> Double,
-        velocitySupplier: () -> Double,
+        heightSupplier: () -> Distance,
+        velocitySupplier: () -> AngularVelocity,
         readyToShootSupplier: () -> Boolean
     ): Command {
          return Commands.sequence(
@@ -294,8 +302,8 @@ class Superstructure(
      * Spools up the flywheel and elevator, waits for readiness, then feeds the piece.
      */
     private fun prepAndShootCommand(
-        heightSupplier: () -> Double,
-        velocitySupplier: () -> Double,
+        heightSupplier: () -> Distance,
+        velocitySupplier: () -> AngularVelocity,
         readyToShootSupplier: () -> Boolean
     ): Command {
         return Commands.sequence(
@@ -395,7 +403,7 @@ class Superstructure(
                 // 2. Post-Transfer Settlement
                 .andThen(
                     Commands.run(Runnable {
-                        effector.setQueueVoltage(0.0)
+                        effector.setQueueVoltage(Volts.of(0.0))
                         singulator.setRollerVoltage(Singulator.INTAKE_VOLTAGE)
                         intake.setRollerVoltage(Intake.INTAKE_VOLTAGE)
                         isTransferring = true
@@ -405,9 +413,9 @@ class Superstructure(
                 )
                 
                 .finallyDo(Runnable {
-                    singulator.setRollerVoltage(0.0)
-                    effector.setQueueVoltage(0.0)
-                    intake.setRollerVoltage(0.0)
+                    singulator.setRollerVoltage(Volts.of(0.0))
+                    effector.setQueueVoltage(Volts.of(0.0))
+                    intake.setRollerVoltage(Volts.of(0.0))
                     isTransferring = false
                 })
             } else {
@@ -441,10 +449,10 @@ class Superstructure(
      */
     private fun restoreElevatorHeightCommand(goal: Goal): Command {
         return when (goal) {
-            Goal.SCORE_L1 -> ElevatorCommands.goToLevel1(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_1_METERS) }
-            Goal.SCORE_L2 -> ElevatorCommands.goToLevel2(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_2_METERS) }
-            Goal.SCORE_L3 -> ElevatorCommands.goToLevel3(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_3_METERS) }
-            Goal.SCORE_L4 -> ElevatorCommands.goToLevel4(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_4_METERS) }
+            Goal.SCORE_L1 -> ElevatorCommands.goToLevel1(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_1) }
+            Goal.SCORE_L2 -> ElevatorCommands.goToLevel2(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_2) }
+            Goal.SCORE_L3 -> ElevatorCommands.goToLevel3(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_3) }
+            Goal.SCORE_L4 -> ElevatorCommands.goToLevel4(elevator).until { elevator.isAtSetpoint(Elevator.LEVEL_4) }
             else -> Commands.none()
         }
     }

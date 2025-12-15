@@ -4,7 +4,7 @@ alwaysApply: true
 
 # ViPER Robot Code Rules
 
-This document outlines the coding standards and design patterns to be used in this project. These rules establish a robust architecture for deterministic simulation, replayability, and maintainability using AdvantageKit.
+This document outlines the coding standards and design patterns to be used in this project. These rules establish a robust architecture for deterministic simulation, replayability, and maintainability using AdvantageKit. Mostly for autocomplete to actually work :)
 
 ## 1. General Formatting & Structure
 

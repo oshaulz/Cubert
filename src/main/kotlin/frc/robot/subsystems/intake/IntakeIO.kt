@@ -1,7 +1,12 @@
 package frc.robot.subsystems.intake
 
+import edu.wpi.first.units.measure.Angle
+import edu.wpi.first.units.measure.Voltage
 import org.littletonrobotics.junction.AutoLog
 
+/**
+ * IO interface for the Intake subsystem.
+ */
 interface IntakeIO {
     @AutoLog
     open class IntakeIOInputs {
@@ -21,11 +26,11 @@ interface IntakeIO {
     fun updateInputs(inputs: IntakeIOInputs) {}
 
     /** Run the pivot motor at the specified voltage. */
-    fun setPivotVoltage(volts: Double) {}
+    fun setPivotVoltage(volts: Voltage) {}
 
     /** Run the roller motor at the specified voltage. */
-    fun setRollerVoltage(volts: Double) {}
+    fun setRollerVoltage(volts: Voltage) {}
 
-    /** Run the pivot motor to the specified position in rotations. */
-    fun setPivotPosition(rotations: Double) {}
+    /** Run the pivot motor to the specified position. */
+    fun setPivotPosition(position: Angle) {}
 }

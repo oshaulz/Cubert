@@ -5,6 +5,10 @@ import frc.robot.subsystems.intake.IntakeIOSim
 import frc.robot.subsystems.singulator.SingulatorIOSim
 import org.littletonrobotics.junction.Logger
 
+/**
+ * Logic-based simulation for game pieces.
+ * Simulates the flow of game pieces through the Intake, Singulator, and Effector.
+ */
 class GamePieceSim(
     private val intakeIO: IntakeIOSim,
     private val singulatorIO: SingulatorIOSim,
@@ -26,6 +30,7 @@ class GamePieceSim(
     private val SENSOR_DETECT_METERS = 0.05
     private val SENSOR_EMPTY_METERS = 1.0
 
+    /** Updates the simulation state. */
     fun update(dtSeconds: Double) {
         val intakeInputs = frc.robot.subsystems.intake.IntakeIO.IntakeIOInputs()
         val singulatorInputs = frc.robot.subsystems.singulator.SingulatorIO.SingulatorIOInputs()

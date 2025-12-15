@@ -3,10 +3,17 @@ package frc.robot.subsystems.intake
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.math.system.plant.LinearSystemId
 import edu.wpi.first.math.util.Units
+import edu.wpi.first.units.Units.Rotations
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Angle
+import edu.wpi.first.units.measure.Voltage
 import edu.wpi.first.wpilibj.simulation.DCMotorSim
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim
 import frc.robot.Constants
 
+/**
+ * Simulation implementation of the Intake IO.
+ */
 class IntakeIOSim : IntakeIO {
     private val pivotMotor = DCMotor.getKrakenX60Foc(1)
     private val pivotPlant = LinearSystemId.createSingleJointedArmSystem(
@@ -67,17 +74,17 @@ class IntakeIOSim : IntakeIO {
         inputs.rollerCurrentAmps = rollerSim.currentDrawAmps
     }
 
-    override fun setPivotVoltage(volts: Double) {
+    override fun setPivotVoltage(volts: Voltage) {
         pivotClosedLoop = false
-        pivotAppliedVolts = volts
+        pivotAppliedVolts = volts.`in`(Volts)
     }
 
-    override fun setRollerVoltage(volts: Double) {
-        rollerAppliedVolts = volts
+    override fun setRollerVoltage(volts: Voltage) {
+        rollerAppliedVolts = volts.`in`(Volts)
     }
 
-    override fun setPivotPosition(rotations: Double) {
+    override fun setPivotPosition(position: Angle) {
         pivotClosedLoop = true
-        pivotSetpointRot = rotations
+        pivotSetpointRot = position.`in`(Rotations)
     }
 }

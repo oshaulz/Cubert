@@ -4,7 +4,14 @@ import edu.wpi.first.apriltag.AprilTagFieldLayout
 import edu.wpi.first.apriltag.AprilTagFields
 import edu.wpi.first.math.geometry.Rotation3d
 import edu.wpi.first.math.geometry.Transform3d
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.Radians
 
+/**
+ * Constants for the Vision subsystem.
+ *
+ * Includes camera transforms, noise thresholds, and standard deviation baselines.
+ */
 object VisionConstants {
     // AprilTag layout
     val aprilTagLayout: AprilTagFieldLayout =

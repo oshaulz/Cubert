@@ -1,7 +1,12 @@
 package frc.robot.subsystems.elevator
 
+import edu.wpi.first.units.measure.Distance
+import edu.wpi.first.units.measure.Voltage
 import org.littletonrobotics.junction.AutoLog
 
+/**
+ * IO interface for the Elevator subsystem.
+ */
 interface ElevatorIO {
     @AutoLog
     open class ElevatorIOInputs {
@@ -19,9 +24,9 @@ interface ElevatorIO {
     /** Updates the set of loggable inputs. */
     fun updateInputs(inputs: ElevatorIOInputs) {}
 
-    /** Run the elevator to the specified position in meters using closed-loop control. */
-    fun setPosition(meters: Double) {}
+    /** Run the elevator to the specified position using closed-loop control. */
+    fun setPosition(position: Distance) {}
 
     /** Run the elevator at the specified voltage. */
-    fun setVoltage(volts: Double) {}
+    fun setVoltage(volts: Voltage) {}
 }

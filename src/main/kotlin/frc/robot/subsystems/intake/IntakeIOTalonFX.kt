@@ -1,17 +1,21 @@
 package frc.robot.subsystems.intake
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.MotionMagicVoltage
 import com.ctre.phoenix6.controls.VoltageOut
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
-import edu.wpi.first.units.measure.*
-import edu.wpi.first.units.Units
+import edu.wpi.first.units.Units.Rotations
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Angle
+import edu.wpi.first.units.measure.Voltage
 import frc.robot.Constants
 
+/**
+ * TalonFX implementation of the Intake IO.
+ */
 class IntakeIOTalonFX : IntakeIO {
     private val pivotMotor = TalonFX(Constants.Intake.PIVOT_ID)
     private val rollerMotor = TalonFX(Constants.Intake.ROLLER_ID)
@@ -76,15 +80,15 @@ class IntakeIOTalonFX : IntakeIO {
         inputs.rollerTempCelcius = rollerTemp.valueAsDouble
     }
 
-    override fun setPivotVoltage(volts: Double) {
-        pivotMotor.setControl(pivotVoltageControl.withOutput(volts))
+    override fun setPivotVoltage(volts: Voltage) {
+        pivotMotor.setControl(pivotVoltageControl.withOutput(volts.`in`(Volts)))
     }
 
-    override fun setRollerVoltage(volts: Double) {
-        rollerMotor.setControl(rollerVoltageControl.withOutput(volts))
+    override fun setRollerVoltage(volts: Voltage) {
+        rollerMotor.setControl(rollerVoltageControl.withOutput(volts.`in`(Volts)))
     }
 
-    override fun setPivotPosition(rotations: Double) {
-        pivotMotor.setControl(pivotPositionControl.withPosition(rotations))
+    override fun setPivotPosition(position: Angle) {
+        pivotMotor.setControl(pivotPositionControl.withPosition(position.`in`(Rotations)))
     }
 }

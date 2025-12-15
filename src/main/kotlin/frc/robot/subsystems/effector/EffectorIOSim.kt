@@ -3,8 +3,15 @@ package frc.robot.subsystems.effector
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.math.system.plant.LinearSystemId
 import edu.wpi.first.math.util.Units
+import edu.wpi.first.units.Units.RotationsPerSecond
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.AngularVelocity
+import edu.wpi.first.units.measure.Voltage
 import edu.wpi.first.wpilibj.simulation.DCMotorSim
 
+/**
+ * Simulation implementation of the Effector IO.
+ */
 class EffectorIOSim : EffectorIO {
     private val launcherMotor = DCMotor.getKrakenX60Foc(1)
     private val launcherPlant = LinearSystemId.createDCMotorSystem(launcherMotor, 0.005, 1.0)
@@ -53,18 +60,18 @@ class EffectorIOSim : EffectorIO {
         inputs.isShooterValid = shooterValid
     }
 
-    override fun setLauncherVoltage(volts: Double) {
+    override fun setLauncherVoltage(volts: Voltage) {
         launcherClosedLoop = false
-        launcherAppliedVolts = volts
+        launcherAppliedVolts = volts.`in`(Volts)
     }
 
-    override fun setQueueVoltage(volts: Double) {
-        queueAppliedVolts = volts
+    override fun setQueueVoltage(volts: Voltage) {
+        queueAppliedVolts = volts.`in`(Volts)
     }
     
-    override fun setLauncherVelocity(velocityRps: Double) {
+    override fun setLauncherVelocity(velocity: AngularVelocity) {
         launcherClosedLoop = true
-        launcherSetpointRps = velocityRps
+        launcherSetpointRps = velocity.`in`(RotationsPerSecond)
     }
 
     fun setRanges(entryMeters: Double, shooterMeters: Double, entryValid: Boolean = true, shooterValid: Boolean = true) {

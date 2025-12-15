@@ -1,9 +1,15 @@
 package frc.robot.subsystems.elevator
 
-import edu.wpi.first.math.system.plant.DCMotor
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Distance
+import edu.wpi.first.units.measure.Voltage
 import edu.wpi.first.wpilibj.simulation.ElevatorSim
-import frc.robot.Constants
+import edu.wpi.first.math.system.plant.DCMotor
 
+/**
+ * Simulation implementation of the Elevator IO.
+ */
 class ElevatorIOSim : ElevatorIO {
     // Switch to Kraken X60 (2 motors)
     private val sim = ElevatorSim(
@@ -41,13 +47,13 @@ class ElevatorIOSim : ElevatorIO {
         inputs.followerCurrentAmps = sim.currentDrawAmps / 2.0
     }
 
-    override fun setPosition(meters: Double) {
+    override fun setPosition(position: Distance) {
         closedLoop = true
-        setpointMeters = meters
+        setpointMeters = position.`in`(Meters)
     }
 
-    override fun setVoltage(volts: Double) {
+    override fun setVoltage(volts: Voltage) {
         closedLoop = false
-        appliedVolts = volts
+        appliedVolts = volts.`in`(Volts)
     }
 }

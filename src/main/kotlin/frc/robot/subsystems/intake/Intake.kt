@@ -1,16 +1,24 @@
 package frc.robot.subsystems.intake
 
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.Rotations
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Angle
+import edu.wpi.first.units.measure.Voltage
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.littletonrobotics.junction.Logger
 
+/**
+ * The Intake subsystem controls the intake mechanism, including the pivot and roller.
+ */
 class Intake(private val io: IntakeIO) : SubsystemBase() {
     private val inputs = IntakeIOInputsAutoLogged()
 
     companion object {
-        val DEPLOY_POSITION_ROT = 0.25 // 90 degrees
-        val STOW_POSITION_ROT = 0.0 // 0 degrees
-        const val INTAKE_VOLTAGE = 8.0
-        const val EJECT_VOLTAGE = -8.0
+        val DEPLOY_POSITION = Rotations.of(0.25) // 90 degrees
+        val STOW_POSITION = Rotations.of(0.0) // 0 degrees
+        val INTAKE_VOLTAGE = Volts.of(8.0)
+        val EJECT_VOLTAGE = Volts.of(-8.0)
     }
 
     override fun periodic() {
@@ -18,18 +26,22 @@ class Intake(private val io: IntakeIO) : SubsystemBase() {
         Logger.processInputs("Intake", inputs)
     }
 
-    fun setPivotVoltage(volts: Double) {
+    /** Sets the pivot voltage. */
+    fun setPivotVoltage(volts: Voltage) {
         io.setPivotVoltage(volts)
     }
 
-    fun setRollerVoltage(volts: Double) {
+    /** Sets the roller voltage. */
+    fun setRollerVoltage(volts: Voltage) {
         io.setRollerVoltage(volts)
     }
 
-    fun setPivotPosition(rotations: Double) {
-        io.setPivotPosition(rotations)
+    /** Sets the pivot position. */
+    fun setPivotPosition(position: Angle) {
+        io.setPivotPosition(position)
     }
 
+    /** Returns the current pivot position in rotations. */
     fun getPivotPositionRot(): Double {
         return inputs.pivotPositionRot
     }

@@ -1,7 +1,6 @@
 package frc.robot.subsystems.effector
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.VelocityVoltage
 import com.ctre.phoenix6.controls.VoltageOut
@@ -9,10 +8,15 @@ import com.ctre.phoenix6.hardware.CANrange
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
-import edu.wpi.first.units.measure.*
-import edu.wpi.first.units.Units
+import edu.wpi.first.units.Units.RotationsPerSecond
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.AngularVelocity
+import edu.wpi.first.units.measure.Voltage
 import frc.robot.Constants
 
+/**
+ * TalonFX implementation of the Effector IO.
+ */
 class EffectorIOTalonFX : EffectorIO {
     private val launcherMotor = TalonFX(Constants.Effector.LAUNCHER_ID)
     private val queueMotor = TalonFX(Constants.Effector.QUEUE_ID)
@@ -81,15 +85,15 @@ class EffectorIOTalonFX : EffectorIO {
         inputs.isShooterValid = shooterDistance.status.isOK
     }
 
-    override fun setLauncherVoltage(volts: Double) {
-        launcherMotor.setControl(voltageControl.withOutput(volts))
+    override fun setLauncherVoltage(volts: Voltage) {
+        launcherMotor.setControl(voltageControl.withOutput(volts.`in`(Volts)))
     }
 
-    override fun setQueueVoltage(volts: Double) {
-        queueMotor.setControl(voltageControl.withOutput(volts))
+    override fun setQueueVoltage(volts: Voltage) {
+        queueMotor.setControl(voltageControl.withOutput(volts.`in`(Volts)))
     }
     
-    override fun setLauncherVelocity(velocityRps: Double) {
-        launcherMotor.setControl(velocityControl.withVelocity(velocityRps))
+    override fun setLauncherVelocity(velocity: AngularVelocity) {
+        launcherMotor.setControl(velocityControl.withVelocity(velocity.`in`(RotationsPerSecond)))
     }
 }

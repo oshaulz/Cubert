@@ -1,7 +1,12 @@
 package frc.robot.subsystems.effector
 
+import edu.wpi.first.units.measure.AngularVelocity
+import edu.wpi.first.units.measure.Voltage
 import org.littletonrobotics.junction.AutoLog
 
+/**
+ * IO interface for the Effector subsystem.
+ */
 interface EffectorIO {
     @AutoLog
     open class EffectorIOInputs {
@@ -26,11 +31,11 @@ interface EffectorIO {
     fun updateInputs(inputs: EffectorIOInputs) {}
 
     /** Run the launcher motor at the specified voltage. */
-    fun setLauncherVoltage(volts: Double) {}
+    fun setLauncherVoltage(volts: Voltage) {}
 
     /** Run the queue motor at the specified voltage. */
-    fun setQueueVoltage(volts: Double) {}
+    fun setQueueVoltage(volts: Voltage) {}
     
-    /** Run the launcher motor at the specified velocity in RPS. */
-    fun setLauncherVelocity(velocityRps: Double) {}
+    /** Run the launcher motor at the specified velocity. */
+    fun setLauncherVelocity(velocity: AngularVelocity) {}
 }

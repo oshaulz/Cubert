@@ -1,17 +1,27 @@
 package frc.robot.subsystems.effector
 
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.RotationsPerSecond
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.AngularVelocity
+import edu.wpi.first.units.measure.Voltage
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.littletonrobotics.junction.Logger
+import kotlin.math.abs
 
+/**
+ * The Effector subsystem handles the launcher and queue mechanisms.
+ * It manages game pieces entering, queueing, and launching.
+ */
 class Effector(private val io: EffectorIO) : SubsystemBase() {
     private val inputs = EffectorIOInputsAutoLogged()
 
     companion object {
-        const val CUBE_DETECT_THRESHOLD_METERS = 0.2
-        const val QUEUE_VOLTAGE = 6.0
-        const val QUEUE_EJECT_VOLTAGE = -6.0
-        const val SHOOT_VELOCITY_RPS = 80.0 // Placeholder
-        const val PLACE_VELOCITY_RPS = 10.0 // Placeholder
+        val CUBE_DETECT_THRESHOLD = Meters.of(0.2)
+        val QUEUE_VOLTAGE = Volts.of(6.0)
+        val QUEUE_EJECT_VOLTAGE = Volts.of(-6.0)
+        val SHOOT_VELOCITY = RotationsPerSecond.of(80.0) // Placeholder
+        val PLACE_VELOCITY = RotationsPerSecond.of(10.0) // Placeholder
     }
 
     override fun periodic() {
@@ -19,26 +29,29 @@ class Effector(private val io: EffectorIO) : SubsystemBase() {
         Logger.processInputs("Effector", inputs)
     }
 
-    fun setLauncherVoltage(volts: Double) {
+    /** Sets the launcher voltage. */
+    fun setLauncherVoltage(volts: Voltage) {
         io.setLauncherVoltage(volts)
     }
 
-    fun setQueueVoltage(volts: Double) {
+    /** Sets the queue voltage. */
+    fun setQueueVoltage(volts: Voltage) {
         io.setQueueVoltage(volts)
     }
     
-    fun setLauncherVelocity(velocityRps: Double) {
-        io.setLauncherVelocity(velocityRps)
+    /** Sets the launcher velocity. */
+    fun setLauncherVelocity(velocity: AngularVelocity) {
+        io.setLauncherVelocity(velocity)
     }
 
     @org.littletonrobotics.junction.AutoLogOutput
     fun hasGamePieceEntry(): Boolean {
-        return inputs.isEntryValid && inputs.entryDistanceMeters < CUBE_DETECT_THRESHOLD_METERS
+        return inputs.isEntryValid && inputs.entryDistanceMeters < CUBE_DETECT_THRESHOLD.`in`(Meters)
     }
     
     @org.littletonrobotics.junction.AutoLogOutput
     fun hasGamePieceShooter(): Boolean {
-        return inputs.isShooterValid && inputs.shooterDistanceMeters < CUBE_DETECT_THRESHOLD_METERS
+        return inputs.isShooterValid && inputs.shooterDistanceMeters < CUBE_DETECT_THRESHOLD.`in`(Meters)
     }
     
     @org.littletonrobotics.junction.AutoLogOutput
@@ -56,7 +69,7 @@ class Effector(private val io: EffectorIO) : SubsystemBase() {
         return hasGamePieceEntry() || hasGamePieceShooter()
     }
 
-    fun isAtVelocity(velocityRps: Double): Boolean {
-        return Math.abs(inputs.launcherVelocityRps - velocityRps) < 5.0 // 5 RPS tolerance
+    fun isAtVelocity(velocity: AngularVelocity): Boolean {
+        return abs(inputs.launcherVelocityRps - velocity.`in`(RotationsPerSecond)) < 5.0 // 5 RPS tolerance
     }
 }

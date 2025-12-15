@@ -4,6 +4,9 @@ import com.pathplanner.lib.auto.AutoBuilder
 import com.pathplanner.lib.auto.NamedCommands
 import edu.wpi.first.math.geometry.Pose2d
 import edu.wpi.first.math.geometry.Rotation2d
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.Units.RotationsPerSecond
+import edu.wpi.first.units.measure.Distance
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
@@ -220,8 +223,8 @@ class RobotContainer {
             )
             
         // Auto-Aim Suppliers
-        val distanceSupplier: () -> Double = {
-            drive.pose?.translation?.getDistance(Constants.Field.CENTER) ?: 0.0
+        val distanceSupplier: () -> Distance = {
+            Meters.of(drive.pose?.translation?.getDistance(Constants.Field.CENTER) ?: 0.0)
         }
         
         val targetRotationSupplier: () -> Rotation2d? = {
@@ -265,7 +268,7 @@ class RobotContainer {
                 ),
                 superstructure.shootCommand(
                     { superstructure.getShootingState(distanceSupplier()).height },
-                    { superstructure.getShootingState(distanceSupplier()).velocityRps },
+                    { superstructure.getShootingState(distanceSupplier()).velocity },
                     readyToShootSupplier
                 )
             )
@@ -287,8 +290,8 @@ class RobotContainer {
         NamedCommands.registerCommand("ScoreL3", superstructure.scoreL3Command())
         NamedCommands.registerCommand("ScoreL4", superstructure.scoreL4Command())
         NamedCommands.registerCommand("Shoot", superstructure.shootCommand(
-            { Elevator.LEVEL_4_METERS },
-            { 80.0 }
+            { Elevator.LEVEL_4 },
+            { RotationsPerSecond.of(80.0) }
         ))
     }
 

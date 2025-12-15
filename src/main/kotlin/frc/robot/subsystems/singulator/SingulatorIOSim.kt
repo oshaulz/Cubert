@@ -1,10 +1,15 @@
 package frc.robot.subsystems.singulator
 
+import edu.wpi.first.units.Units.Volts
+import edu.wpi.first.units.measure.Voltage
+import edu.wpi.first.wpilibj.simulation.DCMotorSim
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.math.system.plant.LinearSystemId
 import edu.wpi.first.math.util.Units
-import edu.wpi.first.wpilibj.simulation.DCMotorSim
 
+/**
+ * Simulation implementation of the Singulator IO.
+ */
 class SingulatorIOSim : SingulatorIO {
     private val rollerMotor = DCMotor.getKrakenX60Foc(1)
     private val rollerPlant = LinearSystemId.createDCMotorSystem(rollerMotor, 0.001, 1.0)
@@ -27,8 +32,8 @@ class SingulatorIOSim : SingulatorIO {
         inputs.isRangeValid = rangeValid
     }
 
-    override fun setRollerVoltage(volts: Double) {
-        appliedVolts = volts
+    override fun setRollerVoltage(volts: Voltage) {
+        appliedVolts = volts.`in`(Volts)
     }
 
     fun setRange(meters: Double, isValid: Boolean = true) {

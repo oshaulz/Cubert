@@ -1,5 +1,7 @@
 package frc.robot
 
+import edu.wpi.first.units.Units.Meters
+import edu.wpi.first.units.measure.Distance
 import edu.wpi.first.wpilibj.RobotBase
 
 /**
@@ -47,9 +49,9 @@ object Constants {
     }
 
     object Field {
-        const val LENGTH = 16.54
-        const val WIDTH = 8.21
-        val CENTER = edu.wpi.first.math.geometry.Translation2d(LENGTH / 2.0, WIDTH / 2.0)
+        val LENGTH: Distance = Meters.of(16.54)
+        val WIDTH: Distance = Meters.of(8.21)
+        val CENTER = edu.wpi.first.math.geometry.Translation2d(LENGTH.`in`(Meters) / 2.0, WIDTH.`in`(Meters) / 2.0)
     }
 
     const val TUNING_MODE = true
