@@ -42,8 +42,14 @@ class IntakeIOTalonFX : IntakeIO {
         pivotConfig.Slot0.kP = 12.0 // Placeholder tuning
         pivotConfig.Slot0.kI = 0.0
         pivotConfig.Slot0.kD = 0.0
+        pivotConfig.Slot0.kV = 0.0
+        pivotConfig.Slot0.kS = 0.0
+        pivotConfig.Slot0.kG = 0.0
+        pivotConfig.Slot0.kA = 0.0
         pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 10.0 // RPS
         pivotConfig.MotionMagic.MotionMagicAcceleration = 20.0 // RPS/s
+        pivotConfig.MotionMagic.MotionMagicExpo_kV = 0.12 // Placeholder
+        pivotConfig.MotionMagic.MotionMagicExpo_kA = 0.1 // Placeholder
         pivotConfig.Feedback.SensorToMechanismRatio = Constants.Intake.PIVOT_GEAR_RATIO
         pivotMotor.configurator.apply(pivotConfig)
 

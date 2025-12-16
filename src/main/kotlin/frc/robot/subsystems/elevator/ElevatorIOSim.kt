@@ -1,5 +1,7 @@
 package frc.robot.subsystems.elevator
 
+import edu.wpi.first.math.controller.ProfiledPIDController
+import edu.wpi.first.math.trajectory.TrapezoidProfile
 import edu.wpi.first.units.Units.Meters
 import edu.wpi.first.units.Units.Volts
 import edu.wpi.first.units.measure.Distance
@@ -23,14 +25,17 @@ class ElevatorIOSim : ElevatorIO {
         0.0
     )
 
+    private val controller = ProfiledPIDController(
+        20.0, 0.0, 0.0,
+        TrapezoidProfile.Constraints(2.0, 5.0)
+    )
+
     private var appliedVolts = 0.0
     private var closedLoop = false
-    private var setpointMeters = 0.0
-
+    
     override fun updateInputs(inputs: ElevatorIO.ElevatorIOInputs) {
         if (closedLoop) {
-            val error = setpointMeters - sim.positionMeters
-            appliedVolts = error * 20.0 // kP tuned for meters
+            appliedVolts = controller.calculate(sim.positionMeters)
             // Add Gravity feedforward roughly
             appliedVolts += 0.5
             appliedVolts = appliedVolts.coerceIn(-12.0, 12.0)
@@ -48,8 +53,11 @@ class ElevatorIOSim : ElevatorIO {
     }
 
     override fun setPosition(position: Distance) {
-        closedLoop = true
-        setpointMeters = position.`in`(Meters)
+        if (!closedLoop) {
+            controller.reset(sim.positionMeters)
+            closedLoop = true
+        }
+        controller.goal = TrapezoidProfile.State(position.`in`(Meters), 0.0)
     }
 
     override fun setVoltage(volts: Voltage) {

@@ -46,9 +46,14 @@ class ElevatorIOTalonFX : ElevatorIO {
         leaderConfig.Slot0.kP = 20.0 // Placeholder
         leaderConfig.Slot0.kI = 0.0
         leaderConfig.Slot0.kD = 0.0
-        leaderConfig.Slot0.kG = 0.5 // Gravity compensation
+        leaderConfig.Slot0.kV = 0.0
+        leaderConfig.Slot0.kS = 0.0
+        leaderConfig.Slot0.kG = 0.0
+        leaderConfig.Slot0.kA = 0.0
         leaderConfig.MotionMagic.MotionMagicCruiseVelocity = 50.0 // RPS
         leaderConfig.MotionMagic.MotionMagicAcceleration = 100.0 // RPS/s
+        leaderConfig.MotionMagic.MotionMagicExpo_kV = 0.12 // Placeholder
+        leaderConfig.MotionMagic.MotionMagicExpo_kA = 0.1 // Placeholder
         
         leader.configurator.apply(leaderConfig)
 

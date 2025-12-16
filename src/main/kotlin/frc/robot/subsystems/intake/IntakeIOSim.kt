@@ -1,7 +1,9 @@
 package frc.robot.subsystems.intake
 
+import edu.wpi.first.math.controller.ProfiledPIDController
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.math.system.plant.LinearSystemId
+import edu.wpi.first.math.trajectory.TrapezoidProfile
 import edu.wpi.first.math.util.Units
 import edu.wpi.first.units.Units.Rotations
 import edu.wpi.first.units.Units.Volts
@@ -45,17 +47,19 @@ class IntakeIOSim : IntakeIO {
         0.0 // noise
     )
 
+    private val pivotController = ProfiledPIDController(
+        12.0, 0.0, 0.0,
+        TrapezoidProfile.Constraints(10.0, 20.0)
+    )
+
     private var pivotAppliedVolts = 0.0
     private var rollerAppliedVolts = 0.0
     private var pivotClosedLoop = false
-    private var pivotSetpointRot = 0.0
 
     override fun updateInputs(inputs: IntakeIO.IntakeIOInputs) {
         if (pivotClosedLoop) {
-            // Simple P controller for sim
-            val error = pivotSetpointRot - Units.radiansToRotations(pivotSim.angleRads)
-            pivotAppliedVolts = error * 100.0 // kP (tuned for rotations)
-            // Clamp
+            val currentRot = Units.radiansToRotations(pivotSim.angleRads)
+            pivotAppliedVolts = pivotController.calculate(currentRot)
             pivotAppliedVolts = pivotAppliedVolts.coerceIn(-12.0, 12.0)
         }
 
@@ -84,7 +88,10 @@ class IntakeIOSim : IntakeIO {
     }
 
     override fun setPivotPosition(position: Angle) {
-        pivotClosedLoop = true
-        pivotSetpointRot = position.`in`(Rotations)
+        if (!pivotClosedLoop) {
+            pivotController.reset(Units.radiansToRotations(pivotSim.angleRads))
+            pivotClosedLoop = true
+        }
+        pivotController.goal = TrapezoidProfile.State(position.`in`(Rotations), 0.0)
     }
 }
